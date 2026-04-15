@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NexusUPP - Pendientes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f7f9fb; }</style>
+</head>
+<body class="pt-24 px-6 pb-20">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-10">
+            <div class="flex items-center gap-4">
+                <a href="Inicio.html" class="p-2 bg-white rounded-full shadow-sm hover:scale-110 transition-all text-[#0040a1]">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <h1 class="text-4xl font-black text-gray-800">Tareas</h1>
+            </div>
+            <div class="flex gap-2">
+                <span class="px-3 py-1 bg-red-100 text-red-600 text-[10px] font-black rounded-lg">ALTA</span>
+                <span class="px-3 py-1 bg-yellow-100 text-yellow-600 text-[10px] font-black rounded-lg">MEDIA</span>
+                <span class="px-3 py-1 bg-green-100 text-green-600 text-[10px] font-black rounded-lg">BAJA</span>
+            </div>
+        </div>
+
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-gray-600">
+            <span class="material-symbols-outlined">pending_actions</span> Por Hacer
+        </h2>
+        <div id="cont-pendientes" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+            </div>
+
+        <h2 class="text-xl font-bold mb-6 flex items-center gap-2 text-gray-600">
+            <span class="material-symbols-outlined text-green-600">check_circle</span> Completadas
+        </h2>
+        <div id="cont-completadas" class="grid grid-cols-1 md:grid-cols-2 gap-6 opacity-80">
+            </div>
+    </div>
+
+    <script>
+        const key = localStorage.getItem('nexus_user_email') + "_";
+
+        function getColores(prioridad) {
+            // Lógica de semáforo
+            if (prioridad === 'Alta') return 'border-red-500 bg-red-50/30 text-red-700';
+            if (prioridad === 'Media') return 'border-yellow-500 bg-yellow-50/30 text-yellow-700';
+            return 'border-green-500 bg-green-50/30 text-green-700';
+        }
+
+        function render() {
+            const tras = JSON.parse(localStorage.getItem(key + 'tareas')) || [];
+            const contP = document.getElementById('cont-pendientes');
+            const contC = document.getElementById('cont-completadas');
+
+            const pends = tras.filter(t => !t.completada);
+            const comps = tras.filter(t => t.completada);
+
+            // Renderizar Pendientes con colores de prioridad
+            if(pends.length === 0) {
+                contP.innerHTML = "<p class='text-gray-400 italic text-sm ml-2'>No hay tareas pendientes.</p>";
+            } else {
+                contP.innerHTML = pends.map(t => {
+                    const estilo = getColores(t.prioridad);
+                    return `
+                        <div class="bg-white p-6 rounded-[2.5rem] border-l-[12px] ${estilo} shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
+                            <div>
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="text-[10px] font-black uppercase tracking-widest opacity-70">${t.materia}</span>
+                                    <span class="material-symbols-outlined text-sm">priority_high</span>
+                                </div>
+                                <h3 class="font-bold text-xl text-gray-800 mb-6 leading-tight">${t.titulo}</h3>
+                            </div>
+                            <button onclick="marcar(${t.id}, true)" class="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-black transition-all active:scale-95">
+                                <span class="material-symbols-outlined text-sm">check</span> Listo
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Renderizar Completadas (Todo en Verde)
+            if(comps.length === 0) {
+                contC.innerHTML = "<p class='text-gray-400 italic text-sm ml-2'>Aún no has terminado tareas.</p>";
+            } else {
+                contC.innerHTML = comps.map(t => `
+                    <div class="bg-white/60 p-6 rounded-[2rem] border-l-[12px] border-green-600 shadow-sm flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-gray-400 line-through">${t.titulo}</h3>
+                            <p class="text-[10px] font-bold text-green-600 uppercase">Completada</p>
+                        </div>
+                        <button onclick="borrarTarea(${t.id})" class="text-gray-300 hover:text-red-500 transition-colors">
+                            <span class="material-symbols-outlined">delete</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function marcar(id, estado) {
+            let tras = JSON.parse(localStorage.getItem(key + 'tareas'));
+            tras = tras.map(t => t.id === id ? {...t, completada: estado} : t);
+            localStorage.setItem(key + 'tareas', JSON.stringify(tras));
+            render();
+        }
+
+        function borrarTarea(id) {
+            if(confirm("¿Eliminar registro de esta tarea?")) {
+                let tras = JSON.parse(localStorage.getItem(key + 'tareas'));
+                tras = tras.filter(t => t.id !== id);
+                localStorage.setItem(key + 'tareas', JSON.stringify(tras));
+                render();
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NexusUPP - Materias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+</head>
+<body class="bg-[#f7f9fb] pt-24 px-6 font-['Plus_Jakarta_Sans']">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center gap-4 mb-8">
+            <a href="Inicio.html" class="p-2 bg-white rounded-full shadow-sm hover:text-[#0040a1] transition-all">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h1 class="text-3xl font-black">Mis Materias</h1>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="bg-white p-8 rounded-[2rem] shadow-sm border h-fit">
+                <h2 class="font-bold mb-4 text-[#0040a1]">Nueva Materia</h2>
+                <input id="nM" type="text" placeholder="Nombre de la Materia" class="w-full p-4 bg-gray-50 rounded-xl border-none mb-4 outline-none focus:ring-2 focus:ring-[#0040a1]">
+                <input id="nP" type="text" placeholder="Nombre del Profesor" class="w-full p-4 bg-gray-50 rounded-xl border-none mb-6 outline-none focus:ring-2 focus:ring-[#0040a1]">
+                <button onclick="saveM()" class="w-full py-4 bg-[#0040a1] text-white font-bold rounded-xl shadow-lg hover:bg-blue-800 transition-all">Registrar</button>
+            </div>
+            <div id="listM" class="space-y-4"></div>
+        </div>
+    </div>
+    <script>
+        const key = localStorage.getItem('nexus_user_email') + "_";
+        const palette = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#be185d', '#7c3aed', '#2563eb'];
+
+        function render() {
+            const mats = JSON.parse(localStorage.getItem(key + 'materias')) || [];
+            document.getElementById('listM').innerHTML = mats.map((m, i) => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-[12px] flex justify-between items-center transition-all hover:translate-x-1" style="border-color: ${m.color}">
+                    <div>
+                        <h3 class="font-bold text-lg" style="color: ${m.color}">${m.nombre}</h3>
+                        <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Prof. ${m.profesor}</p>
+                    </div>
+                    <button onclick="delM(${i})" class="text-gray-300 hover:text-red-500 transition-colors">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function saveM() {
+            const n = document.getElementById('nM').value.trim();
+            const p = document.getElementById('nP').value.trim();
+            if(!n || !p) return alert("Completa los datos");
+
+            const mats = JSON.parse(localStorage.getItem(key + 'materias')) || [];
+            // Asignar color basado en la paleta (aleatorio o por orden)
+            const color = palette[mats.length % palette.length];
+
+            mats.push({nombre: n, profesor: p, color: color, id: Date.now()});
+            localStorage.setItem(key + 'materias', JSON.stringify(mats));
+            
+            document.getElementById('nM').value = ""; 
+            document.getElementById('nP').value = "";
+            render();
+        }
+
+        function delM(i) {
+            if(confirm("¿Borrar materia?")) {
+                let mats = JSON.parse(localStorage.getItem(key + 'materias'));
+                mats.splice(i, 1);
+                localStorage.setItem(key + 'materias', JSON.stringify(mats));
+                render();
+            }
+        }
+        render();
+    </script>
+</body>
+</html>

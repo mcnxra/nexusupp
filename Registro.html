@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>NexusUPP - Registro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+</head>
+<body class="bg-[#f7f9fb] pt-24 px-6 font-['Plus_Jakarta_Sans']">
+    <div class="max-w-xl mx-auto bg-white p-10 rounded-[3rem] shadow-sm border border-gray-100">
+        <div class="flex items-center gap-4 mb-8">
+            <a href="Inicio.html" class="p-2 hover:bg-gray-100 rounded-full transition-all text-[#0040a1]">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h1 class="text-3xl font-black text-gray-800">Nueva Tarea</h1>
+        </div>
+        <div class="space-y-6">
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase ml-2">Título</label>
+                <input id="tT" type="text" placeholder="Ej. Investigar sobre..." class="w-full p-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-[#0040a1]">
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase ml-2">Materia / Profesor</label>
+                <select id="tM" onchange="updatePreview()" class="w-full p-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-[#0040a1]"></select>
+                <div id="previewColor" class="mt-2 ml-2 flex items-center gap-2">
+                    <div id="dot" class="w-3 h-3 rounded-full"></div>
+                    <span id="profName" class="text-[10px] font-bold text-gray-400 italic"></span>
+                </div>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-gray-400 uppercase ml-2">Prioridad</label>
+                <select id="tP" class="w-full p-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-[#0040a1]">
+                    <option>Baja</option><option>Media</option><option>Alta</option>
+                </select>
+            </div>
+            <button onclick="saveT()" class="w-full py-5 bg-[#0040a1] text-white font-bold rounded-2xl shadow-xl hover:bg-blue-800 transition-all active:scale-95">Guardar en Pendientes</button>
+        </div>
+    </div>
+    <script>
+        const key = localStorage.getItem('nexus_user_email') + "_";
+        const mats = JSON.parse(localStorage.getItem(key + 'materias')) || [];
+        const sel = document.getElementById('tM');
+
+        function init() {
+            if(mats.length === 0) { 
+                sel.innerHTML = "<option disabled>Agrega materias primero</option>";
+                return;
+            }
+            sel.innerHTML = mats.map(m => `<option value="${m.nombre}">${m.nombre}</option>`).join('');
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const selectedMat = mats.find(m => m.nombre === sel.value);
+            if(selectedMat) {
+                document.getElementById('dot').style.backgroundColor = selectedMat.color;
+                document.getElementById('profName').innerText = "Prof: " + selectedMat.profesor;
+            }
+        }
+
+        function saveT() {
+            const t = document.getElementById('tT').value;
+            if(!t || mats.length === 0) return alert("Completa los datos");
+            
+            let tras = JSON.parse(localStorage.getItem(key + 'tareas')) || [];
+            tras.push({ 
+                titulo: t, 
+                materia: sel.value, 
+                prioridad: document.getElementById('tP').value, 
+                completada: false, 
+                id: Date.now() 
+            });
+            localStorage.setItem(key + 'tareas', JSON.stringify(tras));
+            window.location.href = "Pendientes.html";
+        }
+        init();
+    </script>
+</body>
+</html>
